@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WCF サポート内容</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 50%, #E0F6FF 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .timeline-container {
+            position: relative;
+            overflow-x: auto;
+            padding: 50px 20px;
+        }
+
+        .timeline {
+            display: flex;
+            min-width: 1400px;
+            position: relative;
+            align-items: flex-start;
+            gap: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 80px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+            border-radius: 2px;
+            z-index: 1;
+        }
+
+        .support-section {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .support-section::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border: 4px solid;
+            border-radius: 50%;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .content {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-top: 100px;
+            padding: 25px;
+        }
+
+        .content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .content h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .pre-departure { --color: #ff6b6b; }
+        .arrival { --color: #4ecdc4; }
+        .initial { --color: #45b7d1; }
+        .ongoing { --color: #96ceb4; }
+        .return { --color: #feca57; }
+
+        .pre-departure .icon { background-color: #ff6b6b; }
+        .arrival .icon { background-color: #4ecdc4; }
+        .initial .icon { background-color: #45b7d1; }
+        .ongoing .icon { background-color: #96ceb4; }
+        .return .icon { background-color: #feca57; }
+
+        .pre-departure::before { border-color: #ff6b6b; }
+        .arrival::before { border-color: #4ecdc4; }
+        .initial::before { border-color: #45b7d1; }
+        .ongoing::before { border-color: #96ceb4; }
+        .return::before { border-color: #feca57; }
+
+        .support-list {
+            list-style: none;
+        }
+
+        .support-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            transition: background-color 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .support-item:last-child {
+            border-bottom: none;
+        }
+
+        .support-item:hover {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding-left: 10px;
+            margin-left: -10px;
+            margin-right: -10px;
+        }
+
+        .checkbox {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--color);
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: var(--color);
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .sub-item {
+            margin-left: 26px;
+            font-size: 0.8rem;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .step-indicator {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--color);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .pre-departure .step-indicator { background-color: #ff6b6b; }
+        .arrival .step-indicator { background-color: #4ecdc4; }
+        .initial .step-indicator { background-color: #45b7d1; }
+        .ongoing .step-indicator { background-color: #96ceb4; }
+        .return .step-indicator { background-color: #feca57; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .timeline-container {
+                padding: 20px 10px;
+            }
+            
+            .timeline {
+                min-width: 1200px;
+            }
+            
+            .support-section {
+                min-width: 240px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .content h2 {
+                font-size: 1.3rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .support-item {
+                font-size: 0.85rem;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: white;
+            opacity: 0.8;
+        }
+
+        .scroll-hint {
+            text-align: center;
+            color: white;
+            opacity: 0.7;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>WCF サポート内容</h1>
+            <p>留学・ワーキングホリデーを全面的にサポートします</p>
+        </div>
+
+        <div class="scroll-hint">← 横にスクロールしてご覧ください →</div>
+
+        <div class="timeline-container">
+            <div class="timeline">
+                <div class="support-section pre-departure">
+                    <div class="step-indicator">STEP 1</div>
+                    <div class="content">
+                        <h2>
+                            <div class="icon">1</div>
+                            渡航前サポート
+                        </h2>
+                        <ul class="support-list">
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>留学・ワーホリ前の個別面談</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>現地学校のご説明・ご紹介・見積書の取得</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>学校申込・お手続きの代行</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>留学お仕事サポート：eラーニング[海外スタートダッシュ]の受講資格</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>生活サポートLINEでいつでもご質問OK</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <div>
+                                    <span>渡航者専用Facebookグループ招待（現地求人・生活情報シェア）</span>
+                                    <div class="sub-item">毎週オーストラリア各都市の求人情報の閲覧</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="support-section arrival">
+                    <div class="step-indicator">STEP 2</div>
+                    <div class="content">
+                        <h2>
+                            <div class="icon">2</div>
+                            渡航直後サポート
+                        </h2>
+                        <ul class="support-list">
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>日本人空港ピックアップサービス（空港送迎付の方）</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>SIMカード購入＆設定サポート</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>現地交通ICカード（Opalなど）の購入案内</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>優先求人情報のシェア</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <div>
+                                    <span>渡航者専用Facebookグループ活用（現地求人・生活情報シェア）</span>
+                                    <div class="sub-item">毎週オーストラリア各都市の求人情報の利用</div>
+                                </div>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>現地特典の利用（美容サロンの割引クーポンなど）</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="support-section initial">
+                    <div class="step-indicator">STEP 3</div>
+                    <div class="content">
+                        <h2>
+                            <div class="icon">3</div>
+                            初期手続きサポート
+                        </h2>
+                        <ul class="support-list">
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>銀行口座開設サポート（同行 or オンライン予約）</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>TFN（タックスファイルナンバー）申請サポート</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>在留届・海外保険の提出サポート</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>現地携帯キャリア契約サポート（現地での購入）</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>現地生活オリエンテーション</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="support-section ongoing">
+                    <div class="step-indicator">STEP 4</div>
+                    <div class="content">
+                        <h2>
+                            <div class="icon">4</div>
+                            渡航後サポート
+                        </h2>
+                        <ul class="support-list">
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>渡航1ヶ月目のオンライン生活カウンセリング</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>留学中のLINE相談サポート</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>滞在先・シェアハウス検索相談</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>お仕事先の検索・求人相談</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>現地生活サポートLINE（対面では、シドニーにスタッフ滞在）</span>
+                            </li>
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>渡航7ヶ月目のオンライン生活カウンセリング</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="support-section return">
+                    <div class="step-indicator">STEP 5</div>
+                    <div class="content">
+                        <h2>
+                            <div class="icon">5</div>
+                            帰国後サポート
+                        </h2>
+                        <ul class="support-list">
+                            <li class="support-item">
+                                <div class="checkbox"></div>
+                                <span>帰国後キャリア面談（就職・進学・転職の方向性整理）</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© WCF - あなたの海外体験を全力でサポートします</p>
+        </div>
+    </div>
+</body>
+</html>
+
